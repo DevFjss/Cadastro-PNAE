@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="azul">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadastro Portador Cartão Penal</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg-app: #071936;
+      --bg-sidebar: #091e42;
+      --bg-sidebar-hover: #133163;
+      --bg-sidebar-active: #1b4382;
+      --bg-card: #0c244b;
+      --bg-panel: #0a1f40;
+      --bg-header-table: #061329;
+      --bg-row-even: #0b2246;
+      --bg-row-odd: #0e2852;
+      --bg-row-hover: #163b75;
+      --border-color: #1f427a;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    html[data-theme="escuro"] {
+      --bg-app: #090d16;
+      --bg-sidebar: #0f1623;
+      --bg-sidebar-hover: #1a2436;
+      --bg-sidebar-active: #24334d;
+      --bg-card: #121a29;
+      --bg-panel: #0e1522;
+      --bg-header-table: #080c14;
+      --bg-row-even: #111827;
+      --bg-row-odd: #151e30;
+      --bg-row-hover: #1f2c45;
+      --border-color: #26334d;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    html[data-theme="claro"] {
+      --bg-app: #e2e8f0;
+      --bg-sidebar: #0f2952;
+      --bg-sidebar-hover: #193c73;
+      --bg-sidebar-active: #245299;
+      --bg-card: #ffffff;
+      --bg-panel: #f8fafc;
+      --bg-header-table: #1e3a6e;
+      --bg-row-even: #ffffff;
+      --bg-row-odd: #f1f5f9;
+      --bg-row-hover: #dbeafe;
+      --border-color: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      font-size: 13px;
+    }
+
+    /* MENU LATERAL ESQUERDO */
+    .sidebar {
+      width: 245px;
+      min-width: 245px;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      transition: width 0.25s ease, min-width 0.25s ease;
+      z-index: 20;
+      color: #f1f5f9;
+    }
+
+    .sidebar.collapsed {
+      width: 62px;
+      min-width: 62px;
+    }
+
+    .sidebar.collapsed .nav-text,
+    .sidebar.collapsed .menu-title {
+      display: none;
+    }
+
+    .sidebar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .menu-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      color: #e2e8f0;
+    }
+
+    .btn-toggle-sidebar {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      margin: 4px 0;
+      border-radius: 7px;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      font-size: 13px;
+      user-select: none;
+    }
+
+    .nav-item:hover {
+      background-color: var(--bg-sidebar-hover);
+      color: #ffffff;
+    }
+
+    .nav-item.active {
+      background-color: var(--bg-sidebar-active);
+      color: #ffffff;
+      font-weight: 600;
+      border-left: 3px solid #38bdf8;
+    }
+
+    .nav-icon {
+      width: 18px;
+      text-align: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .badge-count {
+      margin-left: auto;
+      background: #10b981;
+      color: #052e16;
+      font-weight: 700;
+      font-size: 10.5px;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    /* CONTEÚDO PRINCIPAL */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background-color: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border-color);
+      color: #ffffff;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .app-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .app-title-group h1 {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .app-title-group p {
+      font-size: 11.5px;
+      color: #93c5fd;
+    }
+
+    .pill-status {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid #f59e0b;
+      color: #fbbf24;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .palette-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+
+    .dot.selected {
+      border-color: #ffffff;
+      transform: scale(1.15);
+    }
+
+    .content-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-section {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    }
+
+    .section-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .section-header p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #ffffff;
+      transition: filter 0.15s, transform 0.05s;
+    }
+
+    .btn:hover { filter: brightness(1.1); }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-blue { background-color: #2563eb; }
+    .btn-green { background-color: #16a34a; }
+    .btn-red { background-color: #dc2626; }
+    .btn-slate { background-color: #334155; border: 1px solid #475569; }
+
+    .controls-footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-color);
+      font-size: 12px;
+    }
+
+    .theme-switcher {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
+    .theme-btn {
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border-color);
+      background: transparent;
+      color: var(--text-main);
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .theme-btn.active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: #22c55e;
+      margin-right: 6px;
+    }
+
+    .table-header-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .table-header-tools h3 {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .input-search {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      min-width: 240px;
+    }
+
+    .table-container {
+      width: 100%;
+      max-height: calc(100vh - 330px);
+      overflow: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background-color: var(--bg-header-table);
+      color: #f8fafc;
+      font-weight: 700;
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-color);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+      z-index: 5;
+      user-select: none;
+    }
+
+    th.sticky-col, td.sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 6;
+      text-align: center;
+      width: 38px;
+      min-width: 38px;
+    }
+
+    thead th.sticky-col {
+      z-index: 8;
+      background-color: var(--bg-header-table);
+    }
+
+    tbody tr:nth-child(even) td { background-color: var(--bg-row-even); }
+    tbody tr:nth-child(odd) td { background-color: var(--bg-row-odd); }
+    tbody tr:hover td { background-color: var(--bg-row-hover); }
+
+    tbody td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-color);
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+      white-space: nowrap;
+    }
+
+    .th-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .filter-row th {
+      top: 34px;
+      background-color: var(--bg-panel);
+      padding: 4px 6px;
+      z-index: 5;
+    }
+
+    .col-filter {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      border-radius: 4px;
+      padding: 3px 6px;
+      font-size: 11px;
+    }
+
+    .btn-edit-row {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fbbf24;
+      border-radius: 5px;
+      padding: 3px 7px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .btn-edit-row:hover {
+      background: #f59e0b;
+      color: #0f172a;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      width: 680px;
+      max-width: 95vw;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.full {
+      grid-column: span 2;
+    }
+
+    .form-group label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .form-group input {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .coleta-lista { display:flex; flex-direction:column; gap:10px; max-height:52vh; overflow:auto; padding:2px; }
+    .coleta-linha { display:grid; grid-template-columns:1.15fr 1fr 1fr 1.15fr auto; gap:8px; align-items:end; padding:10px; border:1px solid var(--border-color); border-radius:8px; background:var(--bg-panel); }
+    .coleta-linha .form-group { min-width:0; }
+    .inep-wrap { display:flex; flex-direction:column; gap:4px; align-items:stretch; }
+    .btn-buscar-inep { border:0; border-radius:6px; padding:3px 8px; align-self:flex-start; background:#2563eb; color:#fff; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap; }
+    .btn-buscar-inep:hover { filter:brightness(1.1); }
+    .coleta-linha input { width:100%; min-width:0; }
+    .btn-delete-row { border:0; border-radius:6px; padding:8px 10px; background:#991b1b; color:#fff; cursor:pointer; }
+    .btn-delete-record { border:0; border-radius:5px; padding:5px 8px; background:#991b1b; color:#fff; cursor:pointer; margin-left:5px; }
+    @media(max-width:760px){.coleta-linha{grid-template-columns:1fr 1fr}.coleta-linha .form-group:first-child{grid-column:span 2}.coleta-linha .btn-delete-row{grid-column:span 2}}
+    .remessa-view { display:none; height:100%; overflow:auto; padding:18px; }
+    .remessa-card { background:var(--bg-card); border:1px solid var(--border-color); border-radius:10px; padding:18px; margin-bottom:14px; }
+    .remessa-grid { display:grid; grid-template-columns:minmax(180px,260px) auto; gap:12px; align-items:end; }
+    .remessa-grid label { display:block; color:var(--text-muted); font-weight:600; margin-bottom:6px; }
+    .remessa-grid input { width:100%; background:var(--bg-panel); color:var(--text-main); border:1px solid var(--border-color); padding:10px; border-radius:6px; }
+    .remessa-text { width:100%; min-height:360px; resize:vertical; background:#07111f; color:#d1fae5; border:1px solid var(--border-color); border-radius:8px; padding:12px; font:12px/1.55 Consolas,monospace; white-space:pre; }
+    .remessa-status { margin-top:10px; font-weight:700; }
+    .remessa-status.ok { color:#34d399; } .remessa-status.erro { color:#f87171; }
+    .remessa-table-wrap { overflow:auto; max-height:260px; margin-top:12px; }
+    .remessa-table { width:100%; border-collapse:collapse; }
+    .remessa-table th,.remessa-table td { border:1px solid var(--border-color); padding:6px 9px; text-align:left; }
+    .remessa-table th { background:var(--bg-header-table); position:sticky; top:0; }
+    @media(max-width:700px){.remessa-grid{grid-template-columns:1fr}.remessa-view{padding:10px}}
+
+    /* ===== Colunas redimensionáveis + quebra de linha nos detalhes ===== */
+    table.tbl-resizable { table-layout: fixed; width: auto; }
+    .tbl-resizable thead th { overflow: hidden; text-overflow: ellipsis; }
+    .tbl-resizable tbody td { overflow: hidden; text-overflow: ellipsis; vertical-align: top; }
+    .tbl-resizable tbody td.cel-quebra {
+      white-space: normal;
+      word-break: break-all;
+      overflow-wrap: anywhere;
+      text-overflow: clip;
+      line-height: 1.4;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 11px;
+    }
+    .col-resizer {
+      position: absolute; top: 0; right: 0; width: 9px; height: 100%;
+      cursor: col-resize; user-select: none; touch-action: none; z-index: 10;
+    }
+    .col-resizer::after {
+      content: ''; position: absolute; top: 20%; bottom: 20%; right: 3px; width: 2px;
+      background: rgba(148,163,184,0.45); border-radius: 2px;
+    }
+    .col-resizer:hover::after, .col-resizer.ativo::after { background: #3b82f6; width: 3px; }
+  </style>
+</head>
+<body>
+
+  <!-- MENU LATERAL ESQUERDO: APENAS DADOS PORTADOR E SISTEMA ESCOLAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <div class="menu-brand">
+        <span>☰</span>
+        <span class="menu-title">MENU PRINCIPAL</span>
+      </div>
+      <button class="btn-toggle-sidebar" id="btnToggleSidebar" title="Recolher/Expandir Menu">«</button>
+    </div>
+
+    <div class="sidebar-scroll">
+      <div class="nav-item active" data-aba="dados_portador">
+        <span class="nav-icon">🪪</span>
+        <span class="nav-text">Dados Portador</span>
+        <span class="badge-count" id="badgePortador">0</span>
+      </div>
+      <div class="nav-item" data-aba="sistema_escolar">
+        <span class="nav-icon">🎓</span>
+        <span class="nav-text">Sistema Escolar</span>
+        <span class="badge-count" id="badgeEscolar">0</span>
+      </div>
+      <div class="nav-item" data-aba="gerar_remessa">
+        <span class="nav-icon">📄</span>
+        <span class="nav-text">Gerar Remessa TXT</span>
+      </div>
+      <div class="nav-item" data-aba="backup">
+        <span class="nav-icon">☁️</span>
+        <span class="nav-text">Backup</span>
+        <span class="badge-count" id="badgeBackup">0</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ÁREA PRINCIPAL -->
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="app-logo">💳</div>
+        <div class="app-title-group">
+          <h1>Cadastro Portador Cartão Penal</h1>
+          <p>Geração de remessa para cadastro de portadores no banco</p>
+        </div>
+        <span class="pill-status" id="headerPill">🪪 DADOS PORTADOR</span>
+      </div>
+
+      <div class="palette-dots" title="Paleta Rápida">
+        <span class="dot selected" style="background:#1d4ed8;" onclick="setTheme('azul', this)"></span>
+        <span class="dot" style="background:#0f172a;" onclick="setTheme('escuro', this)"></span>
+        <span class="dot" style="background:#f8fafc;" onclick="setTheme('claro', this)"></span>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <section class="card-section">
+        <div class="section-header">
+          <h2 id="tituloSecao">Dados Portador</h2>
+          <p id="subtituloSecao">Listagem com NTE, CPF e Data de Nascimento separados por vírgula</p>
+        </div>
+
+        <div class="action-bar">
+          <button class="btn btn-blue" onclick="abrirModalNovo()">➕ Novo Registo</button>
+          <button class="btn btn-green" onclick="document.getElementById('fileInput').click()">📂 Importar CSV / XLSX</button>
+          <input type="file" id="fileInput" accept=".csv,.txt,.xlsx,.xls" style="display:none" onchange="importarArquivo(event)" />
+          <button class="btn btn-slate" id="btnSupabase" onclick="carregarSupabase()" style="display:none">☁️ Recarregar do Supabase</button>
+          <button class="btn btn-blue" onclick="enviarBackupSupabase()">☁️ Enviar portadores para Backup</button>
+          <span id="backupStatusGlobal" style="font-size:11px;color:var(--text-muted)"></span>
+          <button class="btn btn-red" id="btnLimparTabela" onclick="limparTabelaAtual()">🧹 Limpar Tabela</button>
+        </div>
+
+        <div class="controls-footer-row">
+          <div>
+            <span class="status-dot"></span>
+            <span id="statusTexto">0 registo(s) carregado(s).</span>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+            <span style="color:#60a5fa; font-weight:600;" id="selecionadosTexto">0 selecionado(s)</span>
+            <div class="theme-switcher">
+              <span>Tema:</span>
+              <button class="theme-btn" data-t="escuro" onclick="setTheme('escuro')">Escuro</button>
+              <button class="theme-btn" data-t="claro" onclick="setTheme('claro')">Claro</button>
+              <button class="theme-btn active" data-t="azul" onclick="setTheme('azul')">Azul</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card-section" style="flex:1; display:flex; flex-direction:column; min-height:0;">
+        <div class="table-header-tools">
+          <h3 id="tituloTabela">Tabela Principal: Dados Portador</h3>
+          <div class="search-box">
+            <input type="text" id="globalSearch" class="input-search" placeholder="Pesquisar na tabela..." oninput="renderTabela()" />
+            <button class="btn btn-slate" onclick="limparFiltros()">🔄 Limpar Filtros</button>
+            <button class="btn btn-slate" onclick="exportarXLSX()">📥 Exportar XLSX</button>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr id="headerRow"></tr>
+              <tr class="filter-row" id="filterRow"></tr>
+            </thead>
+            <tbody id="tbodyDados"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="remessa-view" id="remessaView">
+        <div class="remessa-card">
+          <h2 style="margin-bottom:8px">Gerar Remessa TXT</h2>
+          <p style="color:var(--text-muted);margin-bottom:16px">Informe o número da remessa. O arquivo será montado com os portadores cadastrados e validado com 150 caracteres por linha.</p>
+          <div class="remessa-grid">
+            <div><label for="numeroRemessa">Número da remessa (4 dígitos)</label><input id="numeroRemessa" inputmode="numeric" maxlength="4" placeholder="Ex.: 1056" /></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-blue" onclick="gerarArquivoRemessa()">⚙️ Gerar TXT</button>
+              <button class="btn btn-green" id="btnSalvarRemessa" onclick="salvarArquivoRemessa()" disabled>💾 Salvar TXT</button>
+              <button class="btn btn-slate" onclick="copiarRemessa()">📋 Copiar</button>
+            </div>
+          </div>
+          <div id="remessaStatus" class="remessa-status">Aguardando geração da remessa.</div>
+          <div id="remessaValidacao" style="display:none"></div>
+        </div>
+        <div class="remessa-card">
+          <label for="textoRemessa" style="display:block;margin-bottom:8px;font-weight:700">Conteúdo do arquivo TXT (150 caracteres por linha)</label>
+          <textarea id="textoRemessa" class="remessa-text" spellcheck="false" placeholder="O conteúdo da remessa aparecerá aqui..."></textarea>
+        </div>
+      </section>
+      <section class="remessa-view" id="backupView">
+        <div class="remessa-card">
+          <h2 style="margin-bottom:8px">Backup de Portadores — Supabase</h2>
+          <p style="color:var(--text-muted);margin-bottom:14px">Histórico dos registros enviados para <b>pnae_portador_bb</b>, usando as 14 colunas exatas da tabela do Supabase.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+            <button class="btn btn-blue" onclick="enviarBackupSupabase()">☁️ Enviar Dados Portador</button>
+            <button class="btn btn-slate" onclick="carregarHistoricoBackup()">🔄 Atualizar histórico</button>
+            <button class="btn btn-red" id="btnLimparBackup" onclick="limparSelecionadosBackup()">🧹 Limpar selecionados</button>
+            <span id="backupSelTexto" style="align-self:center;color:#60a5fa;font-weight:600">0 selecionado(s)</span>
+          </div>
+          <div id="backupStatus" class="remessa-status">Histórico ainda não carregado.</div>
+          <div class="table-container" style="max-height:65vh"><table id="backupTable"><thead id="backupHead"></thead><tbody id="backupBody"></tbody></table></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL NOVO / EDITAR -->
+  <div class="modal-backdrop" id="modalRegistro">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitulo">Editar Registo</h3>
+        <button class="btn btn-slate" onclick="fecharModal()">✕</button>
+      </div>
+      <form id="formRegistro" onsubmit="salvarRegistroModal(event)">
+        <input type="hidden" id="editIndex" value="-1" />
+        <div class="form-grid" id="modalFields"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-slate" onclick="fecharModal()">Cancelar</button>
+          <button type="submit" class="btn btn-green">💾 Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FORMULÁRIO: NOVO PORTADOR (busca pelo código INEP no Sistema Escolar) -->
+  <div class="modal-backdrop" id="modalPortador">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Novo Registo - Dados Portador</h3>
+        <button class="btn btn-slate" onclick="fecharModalPortador()">✕</button>
+      </div>
+      <form id="formPortador" onsubmit="executarPortador(event)">
+        <p style="color:var(--text-muted);margin-bottom:12px">Adicione uma linha para cada escola/portador. Cada INEP terá sua própria data de nascimento, data de designação e telefone.</p>
+        <div id="listaColetaPortador" class="coleta-lista"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button type="button" class="btn btn-blue" onclick="adicionarLinhaColeta()">➕ Adicionar outra escola</button>
+        </div>
+        <div id="pf_msg" style="display:none; margin:10px 0; font-weight:600;"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-slate" onclick="fecharModalPortador()">Fechar</button>
+          <button type="submit" class="btn btn-green">⚙️ Executar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const ESQUEMAS = {
+      dados_portador: {
+        titulo: 'Dados Portador',
+        subtitulo: 'Dados do portador para gerar a remessa do banco',
+        pill: '🪪 DADOS PORTADOR',
+        colunas: [
+          { key: 'nte', label: 'NTE' },
+          { key: 'municipio', label: 'MUNICÍPIO' },
+          { key: 'cpf', label: 'CPF' },
+          { key: 'data_nascimento', label: 'DATA NASCIMENTO' },
+          { key: 'nome_completo', label: 'NOME COMPLETO' },
+          { key: 'nome_personalizado', label: 'NOME PERSONALIZADO' },
+          { key: 'matricula', label: 'MATRICULA' },
+          { key: 'cod_inep', label: 'CÓDIGO INEP' },
+          { key: 'cep', label: 'CEP' },
+          { key: 'data_designacao', label: 'DATA DESIGNAÇÃO' },
+          { key: 'ddd', label: '0 + DDD' },
+          { key: 'cod_operadora', label: 'COD OPERADORA' },
+          { key: 'celular', label: 'CEL. COM DDD COMPLETO' },
+          { key: 'detalhe_06', label: 'DETALHE 06', oculta: true },
+          { key: 'detalhe_07', label: 'DETALHE 07', oculta: true },
+          { key: 'detalhe_11', label: 'DETALHE 11', oculta: true },
+          { key: 'detalhe_12', label: 'DETALHE 12', oculta: true },
+          { key: 'remessa', label: 'REMESSA' },
+          { key: 'data_remessa', label: 'DATA REMESSA' }
+        ],
+        dadosIniciais: []
+      },
+      sistema_escolar: {
+        titulo: 'Sistema Escolar',
+        subtitulo: 'NTE, Município, SEC, MEC, Escola, Diretor(a), CPF, Matrícula e datas',
+        pill: '🎓 SISTEMA ESCOLAR',
+        colunas: [
+          { key: 'nte', label: 'NTE' },
+          { key: 'municipio', label: 'MUNICÍPIO' },
+          { key: 'sec', label: 'SEC' },
+          { key: 'mec', label: 'MEC' },
+          { key: 'escola', label: 'ESCOLA' },
+          { key: 'diretor', label: 'DIRETOR(A)' },
+          { key: 'cpf', label: 'CPF' },
+          { key: 'matricula', label: 'MATRÍCULA' },
+          { key: 'data_nascimento', label: 'DATA NASCIMENTO' },
+          { key: 'data_designacao', label: 'DATA DESIGNAÇÃO' },
+          { key: 'data_envio', label: 'DATA ENVIO' }
+        ],
+        dadosIniciais: []
+      }
+    };
+
+    let abaAtiva = 'dados_portador';
+    let bases = {
+      dados_portador: [...ESQUEMAS.dados_portador.dadosIniciais],
+      sistema_escolar: [...ESQUEMAS.sistema_escolar.dadosIniciais]
+    };
+    let filtrosColuna = {};
+    let selecionados = new Set();
+
+    function getEsquemaAtual() {
+      return ESQUEMAS[abaAtiva];
+    }
+
+    function getListaAtual() {
+      return bases[abaAtiva];
+    }
+
+    // ===== Colunas redimensionáveis (arrastar a divisória no cabeçalho) =====
+    const largurasColunas = {};
+    const LARGURA_PADRAO = {
+      nte: 70, municipio: 170, cpf: 125, data_nascimento: 130, nome_completo: 270,
+      nome_personalizado: 210, matricula: 115, cod_inep: 115, cep: 105, data_designacao: 130,
+      ddd: 100, cod_operadora: 125, celular: 170, zero_mais_ddd: 110, cel_com_ddd_completo: 170,
+      detalhe_06: 380, detalhe_07: 380, detalhe_11: 380, detalhe_12: 380,
+      remessa: 100, data_remessa: 130
+    };
+
+    function larguraColuna(escopo, chave, rotulo) {
+      const k = escopo + ':' + chave;
+      if (largurasColunas[k]) return largurasColunas[k];
+      if (LARGURA_PADRAO[chave]) return LARGURA_PADRAO[chave];
+      return Math.max(120, String(rotulo || chave).length * 10 + 50);
+    }
+
+    // colunas: um item por <th> da linha de cabeçalho: { fixa } ou { escopo, chave, rotulo }
+    function aplicarColunasRedimensionaveis(tabela, linhaCabecalho, colunas) {
+      if (!tabela || !linhaCabecalho) return;
+      tabela.classList.add('tbl-resizable');
+      const antigo = tabela.querySelector(':scope > colgroup');
+      if (antigo) antigo.remove();
+      const cg = document.createElement('colgroup');
+      tabela.insertBefore(cg, tabela.firstChild);
+
+      const cols = [];
+      const ajustarTabela = () => {
+        tabela.style.width = cols.reduce((soma, c) => soma + parseFloat(c.style.width), 0) + 'px';
+      };
+
+      colunas.forEach((c, i) => {
+        const col = document.createElement('col');
+        col.style.width = (c.fixa || larguraColuna(c.escopo, c.chave, c.rotulo)) + 'px';
+        cg.appendChild(col);
+        cols.push(col);
+
+        const th = linhaCabecalho.children[i];
+        if (!th || c.fixa) return;
+        th.style.position = 'sticky';
+        const h = document.createElement('div');
+        h.className = 'col-resizer';
+        h.title = 'Arraste para redimensionar';
+        h.addEventListener('pointerdown', ev => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const inicioX = ev.clientX;
+          const larguraInicial = parseFloat(col.style.width);
+          h.setPointerCapture(ev.pointerId);
+          h.classList.add('ativo');
+          document.body.style.cursor = 'col-resize';
+          const mover = e => {
+            const w = Math.max(50, Math.round(larguraInicial + e.clientX - inicioX));
+            col.style.width = w + 'px';
+            largurasColunas[c.escopo + ':' + c.chave] = w;
+            ajustarTabela();
+          };
+          const soltar = () => {
+            h.removeEventListener('pointermove', mover);
+            h.removeEventListener('pointerup', soltar);
+            h.removeEventListener('pointercancel', soltar);
+            h.classList.remove('ativo');
+            document.body.style.cursor = '';
+          };
+          h.addEventListener('pointermove', mover);
+          h.addEventListener('pointerup', soltar);
+          h.addEventListener('pointercancel', soltar);
+        });
+        h.addEventListener('click', e => e.stopPropagation());
+        th.appendChild(h);
+      });
+      ajustarTabela();
+    }
+
+    // Colunas marcadas com oculta:true continuam existindo nos registros (usadas na remessa),
+    // mas não aparecem na tabela, na busca, no modal nem na exportação.
+    function colunasVisiveis(esquema) {
+      return esquema.colunas.filter(c => !c.oculta);
+    }
+
+    function montarEstruturaTabela() {
+      const esquema = getEsquemaAtual();
+      const headerRow = document.getElementById('headerRow');
+      const filterRow = document.getElementById('filterRow');
+      headerRow.innerHTML = '';
+      filterRow.innerHTML = '';
+
+      const thCheck = document.createElement('th');
+      thCheck.className = 'sticky-col';
+      thCheck.innerHTML = `<input type="checkbox" id="checkAll" onchange="toggleSelecionarTodos(this.checked)" />`;
+      headerRow.appendChild(thCheck);
+
+      const thFilterEmpty = document.createElement('th');
+      thFilterEmpty.className = 'sticky-col';
+      filterRow.appendChild(thFilterEmpty);
+
+      colunasVisiveis(esquema).forEach(col => {
+        const th = document.createElement('th');
+        th.innerHTML = `<div class="th-inner"><span>${col.label}</span><span style="opacity:0.5;font-size:10px;">⇅</span></div>`;
+        headerRow.appendChild(th);
+
+        const thF = document.createElement('th');
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'col-filter';
+        input.placeholder = 'Filtrar...';
+        input.value = filtrosColuna[col.key] || '';
+        input.oninput = (e) => {
+          filtrosColuna[col.key] = e.target.value;
+          renderTabela();
+        };
+        thF.appendChild(input);
+        filterRow.appendChild(thF);
+      });
+
+      const thEdit = document.createElement('th');
+      thEdit.style.textAlign = 'center';
+      thEdit.textContent = 'Ações';
+      headerRow.appendChild(thEdit);
+
+      const thEditFilter = document.createElement('th');
+      filterRow.appendChild(thEditFilter);
+
+      aplicarColunasRedimensionaveis(
+        headerRow.closest('table'),
+        headerRow,
+        [{ fixa: 38 }]
+          .concat(colunasVisiveis(esquema).map(c => ({ escopo: abaAtiva, chave: c.key, rotulo: c.label })))
+          .concat([{ fixa: 90 }])
+      );
+    }
+
+    function renderTabela() {
+      const esquema = getEsquemaAtual();
+      const lista = getListaAtual();
+      const termoGlobal = document.getElementById('globalSearch').value.trim().toLowerCase();
+      const tbody = document.getElementById('tbodyDados');
+      tbody.innerHTML = '';
+
+      const filtrados = lista
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => {
+          if (termoGlobal) {
+            const matchGlobal = colunasVisiveis(esquema).some(c =>
+              String(item[c.key] || '').toLowerCase().includes(termoGlobal)
+            );
+            if (!matchGlobal) return false;
+          }
+          for (const col of colunasVisiveis(esquema)) {
+            const filtro = (filtrosColuna[col.key] || '').trim().toLowerCase();
+            if (filtro && !String(item[col.key] || '').toLowerCase().includes(filtro)) {
+              return false;
+            }
+          }
+          return true;
+        });
+
+      filtrados.forEach(({ item, idx }) => {
+        const tr = document.createElement('tr');
+
+        const tdCheck = document.createElement('td');
+        tdCheck.className = 'sticky-col';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = selecionados.has(idx);
+        cb.onchange = () => {
+          if (cb.checked) selecionados.add(idx);
+          else selecionados.delete(idx);
+          atualizarContadores(filtrados.length);
+        };
+        tdCheck.appendChild(cb);
+        tr.appendChild(tdCheck);
+
+        colunasVisiveis(esquema).forEach(col => {
+          const td = document.createElement('td');
+          td.textContent = item[col.key] || '';
+          if (col.key === 'data_remessa') {
+            // Garante o padrão brasileiro (DD/MM/AAAA) mesmo se o valor vier como AAAA-MM-DD.
+            const m = td.textContent.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (m) td.textContent = `${m[3]}/${m[2]}/${m[1]}`;
+          }
+          td.title = td.textContent;
+          if (/^detalhe_/.test(col.key)) td.className = 'cel-quebra';
+          tr.appendChild(td);
+        });
+
+        const tdAction = document.createElement('td');
+        tdAction.style.textAlign = 'center';
+        tdAction.innerHTML = `<button class="btn-edit-row" title="Editar" onclick="abrirModalEditar(${idx})">✏️</button>${abaAtiva === 'dados_portador' ? `<button class="btn-delete-record" title="Excluir portador" onclick="excluirPortador(${idx})">🗑️</button>` : ''}`;
+        tr.appendChild(tdAction);
+
+        tbody.appendChild(tr);
+      });
+
+      atualizarContadores(filtrados.length);
+    }
+
+    function excluirPortador(idx) {
+      const reg = bases.dados_portador[idx];
+      if (!reg) return;
+      if (!confirm(`Excluir o portador ${reg.nome_completo || reg.cpf || ''}? Esta exclusão remove apenas da tabela atual, não apaga backups já enviados.`)) return;
+      bases.dados_portador.splice(idx, 1);
+      selecionados.clear();
+      renderTabela();
+    }
+
+    function atualizarContadores(visiveis) {
+      document.getElementById('badgePortador').textContent = bases.dados_portador.length;
+      document.getElementById('badgeEscolar').textContent = bases.sistema_escolar.length;
+      document.getElementById('selecionadosTexto').textContent = `${selecionados.size} selecionado(s)`;
+      const btnLimpar = document.getElementById('btnLimparTabela');
+      if (btnLimpar) btnLimpar.textContent = selecionados.size > 0
+        ? `🧹 Limpar Selecionados (${selecionados.size})`
+        : '🧹 Limpar Tabela';
+
+      const total = getListaAtual().length;
+      const exibidos = typeof visiveis === 'number' ? visiveis : total;
+      document.getElementById('statusTexto').textContent =
+        `A exibir ${exibidos} de ${total} registo(s) em ${getEsquemaAtual().titulo}.` +
+        (abaAtiva === 'sistema_escolar' && msgSupabase ? ' ' + msgSupabase : '');
+    }
+
+    function toggleSelecionarTodos(checked) {
+      selecionados.clear();
+      if (checked) {
+        getListaAtual().forEach((_, i) => selecionados.add(i));
+      }
+      renderTabela();
+    }
+
+    function limparFiltros() {
+      filtrosColuna = {};
+      document.getElementById('globalSearch').value = '';
+      montarEstruturaTabela();
+      renderTabela();
+    }
+
+    function formatarCPF(valor) {
+      const nums = String(valor || '').replace(/\D/g, '');
+      if (nums.length === 11) {
+        return nums.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+      }
+      return String(valor || '').trim();
+    }
+
+    function importarArquivo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const esquema = getEsquemaAtual();
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+
+        if (!rows.length) return;
+
+        const primeiraLinha = rows[0].join(' ').toUpperCase();
+        const temCabecalho = primeiraLinha.includes('NTE') || primeiraLinha.includes('CPF') || primeiraLinha.includes('ESCOLA') || primeiraLinha.includes('MATRICULA') || primeiraLinha.includes('MATRÍCULA');
+        const inicio = temCabecalho ? 1 : 0;
+
+        const novosRegistros = [];
+        for (let i = inicio; i < rows.length; i++) {
+          const r = rows[i];
+          if (!r || r.every(cell => String(cell).trim() === '')) continue;
+
+          const registro = {};
+          let posVisivel = 0;
+          esquema.colunas.forEach((col) => {
+            if (col.oculta) { registro[col.key] = ''; return; }
+            const cIdx = posVisivel++;
+            let raw = r[cIdx];
+            let val = raw !== undefined ? String(raw).trim() : '';
+            if (col.key.startsWith('data_') && typeof raw === 'number' && raw > 1) {
+              const d = new Date(Math.round((raw - 25569) * 86400 * 1000));
+              val = String(d.getUTCDate()).padStart(2, '0') + '/' +
+                    String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + d.getUTCFullYear();
+            }
+            val = normalizarCampo(col.key, val);
+            registro[col.key] = val;
+          });
+          novosRegistros.push(registro);
+        }
+
+        bases[abaAtiva] = novosRegistros;
+        selecionados.clear();
+        renderTabela();
+        event.target.value = '';
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function exportarXLSX() {
+      const esquema = getEsquemaAtual();
+      const lista = getListaAtual();
+      if (!lista.length) return alert('Não existem registos para exportar.');
+
+      const formatados = lista.map(item => {
+        const obj = {};
+        colunasVisiveis(esquema).forEach(c => obj[c.label] = item[c.key] || '');
+        return obj;
+      });
+
+      const ws = XLSX.utils.json_to_sheet(formatados);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, esquema.titulo.replace(/\s+/g, '_'));
+      XLSX.writeFile(wb, `${esquema.titulo.replace(/\s+/g, '_')}.xlsx`);
+    }
+
+    function limparTabelaAtual() {
+      const lista = getListaAtual();
+      if (selecionados.size > 0) {
+        // Há linhas marcadas: remove SOMENTE elas.
+        const qtd = selecionados.size;
+        if (!confirm(`Limpar ${qtd} linha(s) marcada(s)? As demais linhas serão mantidas.`)) return;
+        bases[abaAtiva] = lista.filter((_, i) => !selecionados.has(i));
+      } else {
+        if (!lista.length) return;
+        if (!confirm('Nenhuma linha está marcada. Deseja limpar TODOS os registos desta tabela?')) return;
+        bases[abaAtiva] = [];
+      }
+      selecionados.clear();
+      renderTabela();
+    }
+
+    function gerarCamposModal(registro = {}) {
+      const esquema = getEsquemaAtual();
+      const container = document.getElementById('modalFields');
+      container.innerHTML = '';
+
+      colunasVisiveis(esquema).forEach(col => {
+        const div = document.createElement('div');
+        div.className = (col.key === 'escola' || col.key === 'nome_completo') ? 'form-group full' : 'form-group';
+        div.innerHTML = `
+          <label for="field_${col.key}">${col.label}</label>
+          <input type="text" id="field_${col.key}" value="${String(registro[col.key] || '').replace(/"/g, '&quot;')}" />
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function abrirModalNovo() {
+      if (abaAtiva === 'dados_portador') return abrirModalPortador();
+      document.getElementById('editIndex').value = '-1';
+      document.getElementById('modalTitulo').textContent = `Novo Registo - ${getEsquemaAtual().titulo}`;
+      gerarCamposModal();
+      document.getElementById('modalRegistro').classList.add('open');
+    }
+
+    function abrirModalEditar(idx) {
+      document.getElementById('editIndex').value = idx;
+      document.getElementById('modalTitulo').textContent = `Editar Registo - ${getEsquemaAtual().titulo}`;
+      gerarCamposModal(getListaAtual()[idx]);
+      document.getElementById('modalRegistro').classList.add('open');
+    }
+
+    function fecharModal() {
+      document.getElementById('modalRegistro').classList.remove('open');
+    }
+
+    function salvarRegistroModal(e) {
+      e.preventDefault();
+      const esquema = getEsquemaAtual();
+      const idx = parseInt(document.getElementById('editIndex').value, 10);
+      const obj = {};
+
+      const lista = getListaAtual();
+
+      esquema.colunas.forEach(col => {
+        if (col.oculta) {
+          // Campo oculto: não há input no formulário; preserva o valor já gravado no registro.
+          obj[col.key] = (idx >= 0 && lista[idx] && lista[idx][col.key]) || '';
+          return;
+        }
+        let val = document.getElementById(`field_${col.key}`).value.trim();
+        val = normalizarCampo(col.key, val);
+        obj[col.key] = val;
+      });
+
+      if (idx >= 0) lista[idx] = obj;
+      else lista.unshift(obj);
+
+      fecharModal();
+      renderTabela();
+    }
+
+    function trocarAba(novaAba, carregarBackupAutomaticamente = true) {
+      abaAtiva = novaAba;
+      document.querySelectorAll('.nav-item').forEach(item => item.classList.toggle('active', item.dataset.aba === novaAba));
+      const tabelaSections = document.querySelectorAll('.content-area > .card-section');
+      const remessaView = document.getElementById('remessaView');
+      const backupView = document.getElementById('backupView');
+      tabelaSections.forEach(el => el.style.display = novaAba === 'dados_portador' || novaAba === 'sistema_escolar' ? '' : 'none');
+      remessaView.style.display = novaAba === 'gerar_remessa' ? 'block' : 'none';
+      backupView.style.display = novaAba === 'backup' ? 'block' : 'none';
+      if (novaAba === 'gerar_remessa' || novaAba === 'backup') {
+        const titulo = novaAba === 'gerar_remessa' ? 'Gerar Remessa TXT' : 'Backup';
+        document.getElementById('tituloSecao').textContent = titulo;
+        document.getElementById('subtituloSecao').textContent = novaAba === 'gerar_remessa' ? 'Montagem e validação do arquivo de cadastro de portadores' : 'Histórico de backups enviados ao Supabase';
+        document.getElementById('headerPill').textContent = novaAba === 'gerar_remessa' ? '📄 GERAR REMESSA' : '☁️ BACKUP';
+        document.getElementById('tituloTabela').textContent = titulo;
+        if (novaAba === 'backup' && carregarBackupAutomaticamente) carregarHistoricoBackup();
+        return;
+      }
+      filtrosColuna = {}; selecionados.clear();
+      document.getElementById('globalSearch').value = '';
+      const esquema = getEsquemaAtual();
+      document.getElementById('tituloSecao').textContent = esquema.titulo;
+      document.getElementById('subtituloSecao').textContent = esquema.subtitulo;
+      document.getElementById('headerPill').textContent = esquema.pill;
+      document.getElementById('tituloTabela').textContent = `Tabela Principal: ${esquema.titulo}`;
+      montarEstruturaTabela(); renderTabela();
+    }
+
+    // ===== GERAÇÃO DO TXT DE CADASTRO DE PORTADORES =====
+    let ultimaRemessaTXT = '';
+    const TAMANHO_LINHA_REMESSA = 150;
+    function completarCampo(valor, tamanho, lado='direita', caractere=' ') {
+      let v = String(valor ?? '');
+      if (v.length > tamanho) v = v.slice(0, tamanho);
+      return lado === 'esquerda' ? v.padStart(tamanho, caractere) : v.padEnd(tamanho, caractere);
+    }
+    function linha150(prefixo, corpo, preenchimento=' ') {
+      const linha = String(prefixo) + String(corpo);
+      if (linha.length > TAMANHO_LINHA_REMESSA) throw new Error(`Linha ${prefixo}: ${linha.length} caracteres (máximo 150).`);
+      return linha.padEnd(TAMANHO_LINHA_REMESSA, preenchimento);
+    }
+    function dataCabecalho() { const d = new Date(); return String(d.getDate()).padStart(2, '0') + String(d.getMonth() + 1).padStart(2, '0') + String(d.getFullYear()); }
+    function gerarCabecalho(numero) {
+      // Modelo REM0001056.txt: prefixo e campos fixos preservados; número informado ocupa 4 posições.
+      const fixo = '0000000' + dataCabecalho() + 'VIPF635 80327480005268' + '0' + numero + 'v538326000000071676';
+      return completarCampo(fixo, TAMANHO_LINHA_REMESSA, 'direita', ' ');
+    }
+    function gerarDetalhe01(reg, sequencia) {
+      const cpf = cpfDigitos(reg.cpf);
+      const nasc = somenteDigitos(reg.data_nascimento);
+      const nome = String(reg.nome_completo || '').trim().replace(/\s+/g, ' ').toUpperCase();
+      const matricula = somenteDigitos(reg.matricula);
+      const inep = somenteDigitos(reg.cod_inep);
+      if (cpf.length !== 11) throw new Error(`${reg.nome_completo || 'Portador'}: CPF deve ter 11 dígitos.`);
+      if (nasc.length !== 8) throw new Error(`${reg.nome_completo || 'Portador'}: nascimento deve ter 8 dígitos (DDMMAAAA).`);
+      // Segmentos reproduzidos pelas posições do detalhe 01 do TXT de referência.
+      const corpo = '01000' + cpf + nasc + completarCampo(nome, 58) + '  ' +
+        completarCampo(matricula, 8, 'esquerda', '0') + completarCampo(inep, 8, 'esquerda', '0') +
+        ' ' + '0'.repeat(9) + ' '.repeat(17) + '38326' + ' '.repeat(9) + '00';
+      return linha150(sequencia, corpo);
+    }
+    function gerarEnderecoRemessa() {
+      const endereco = '5 AVENIDA CENTRO ADMINISTRATIVO DA BAHIA SN COLEGIO ESTADUA CENTRO';
+      return ' ' + completarCampo(endereco, 89);
+    }
+    function gerarDetalhe06TXT(reg, sequencia) {
+      const cep = completarCampo(somenteDigitos(reg.cep), 8, 'esquerda', '0');
+      const telefone = somenteDigitos(reg.celular);
+      const telefoneCampo = completarCampo('00' + telefone, 13, 'esquerda', '0');
+      const desig = designacaoMMAAAA(reg.data_designacao);
+      const corpo = gerarEnderecoRemessa() + cep + telefoneCampo + ' '.repeat(11) +
+        completarCampo(desig, 6, 'esquerda', '0') + '0'.repeat(15);
+      return linha150(sequencia, corpo);
+    }
+    function gerarDetalhe07TXT(reg, sequencia) {
+      const cep = completarCampo(somenteDigitos(reg.cep), 8, 'esquerda', '0');
+      const corpo = gerarEnderecoRemessa() + cep + '0'.repeat(13) + ' '.repeat(11) +
+        '0'.repeat(9) + ' '.repeat(9) + '000';
+      return linha150(sequencia, corpo);
+    }
+    function gerarDetalhe11TXT(reg, sequencia) {
+      const cnpj = '13937065000100';
+      const nte = nteDoisDigitos(reg.nte);
+      const nome = String(reg.nome_personalizado || '').trim().replace(/\s+/g, ' ').toUpperCase();
+      const operadora = somenteDigitos(reg.cod_operadora);
+      const telefone = somenteDigitos(reg.celular);
+      const corpo = cnpj + '0'.repeat(7) + completarCampo(nte, 2, 'esquerda', '0') + '0'.repeat(9) +
+        completarCampo(nome, 19) + '0'.repeat(9) + '34NNSN' + '0'.repeat(27) +
+        completarCampo(operadora, 5, 'esquerda', '0') + '0' + telefone + '01';
+      return linha150(sequencia, corpo, '0');
+    }
+    function gerarDetalhe12TXT(sequencia) {
+      const corpo = '4328S38326' + '0'.repeat(7) + '71676' + '3' + 'N' + '0'.repeat(119);
+      return linha150(sequencia, corpo, '0');
+    }
+    function corpoDetalheSalvo(valor, sequencia, nomeCampo) {
+      let v = String(valor || '');
+      // Os campos detalhe_06/07 guardam apenas o corpo, sem o sequencial de 7 posições.
+      v = v.replace(/[\r\n]/g, '');
+      if (!v) throw new Error(`${nomeCampo} não foi gerado para este portador.`);
+      if (v.length > 143) v = v.slice(0, 143);
+      return linha150(sequencia, v, ' ');
+    }
+    function gerarTrailer(qtdPortadores, qtdLinhas) {
+      const corpo = '9999999' + String(qtdPortadores).padStart(5, '0') + String(qtdLinhas).padStart(9, '0');
+      return completarCampo(corpo, TAMANHO_LINHA_REMESSA, 'direita', ' ');
+    }
+    function gerarArquivoRemessa() {
+      const numero = somenteDigitos(document.getElementById('numeroRemessa').value);
+      const status = document.getElementById('remessaStatus');
+      const validacao = document.getElementById('remessaValidacao');
+      const area = document.getElementById('textoRemessa');
+      document.getElementById('btnSalvarRemessa').disabled = true;
+      ultimaRemessaTXT = '';
+      if (numero.length !== 4) { status.className='remessa-status erro'; status.textContent='Informe exatamente 4 dígitos para o número da remessa.'; return; }
+      const lista = [...bases.dados_portador].reverse();
+      if (!lista.length) { status.className='remessa-status erro'; status.textContent='Não há portadores cadastrados em Dados Portador.'; return; }
+      try {
+        const linhas = [gerarCabecalho(numero)];
+        lista.forEach((reg, i) => {
+          const prefixo = String(i + 1).padStart(5, '0');
+          linhas.push(gerarDetalhe01(reg, prefixo + '01'));
+          linhas.push(gerarDetalhe06TXT(reg, prefixo + '06'));
+          linhas.push(gerarDetalhe07TXT(reg, prefixo + '07'));
+          linhas.push(gerarDetalhe11TXT(reg, prefixo + '11'));
+          linhas.push(gerarDetalhe12TXT(prefixo + '12'));
+        });
+        linhas.push(gerarTrailer(lista.length, linhas.length + 1));
+        const erros = linhas.map((linha, i) => ({linha:i+1, tamanho:linha.length})).filter(x => x.tamanho !== TAMANHO_LINHA_REMESSA);
+        validacao.innerHTML = '';
+        if (erros.length) throw new Error(`Existem ${erros.length} linha(s) fora do padrão de 150 caracteres.`);
+        ultimaRemessaTXT = linhas.join('\r\n');
+        area.value = ultimaRemessaTXT;
+        // Registra número da remessa e data do sistema em todos os portadores incluídos.
+        // Esses campos NÃO entram no arquivo TXT; servem só para a tabela, o backup e o Supabase.
+        const hoje = new Date();
+        const dataRemessa = String(hoje.getDate()).padStart(2, '0') + '/' +
+          String(hoje.getMonth() + 1).padStart(2, '0') + '/' + hoje.getFullYear();
+        lista.forEach(reg => { reg.remessa = numero; reg.data_remessa = dataRemessa; });
+        // A tabela é redesenhada ao voltar para a aba Dados Portador (trocarAba).
+        // Não chamar renderTabela() aqui: nesta aba (Gerar Remessa) não existe tabela atual.
+        status.className='remessa-status ok';
+        status.textContent='Remessa gerada. Todas as linhas têm exatamente 150 caracteres.';
+        document.getElementById('btnSalvarRemessa').disabled = false;
+      } catch (err) {
+        area.value = '';
+        status.className='remessa-status erro';
+        status.textContent='Não foi possível gerar a remessa: ' + err.message;
+      }
+    }
+    function salvarArquivoRemessa() {
+      if (!ultimaRemessaTXT) return alert('Gere e valide a remessa antes de salvar.');
+      const numero = somenteDigitos(document.getElementById('numeroRemessa').value).padStart(4,'0');
+      const blob = new Blob([ultimaRemessaTXT], {type:'text/plain;charset=windows-1252'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download=`REM${numero}.txt`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+    async function copiarRemessa() {
+      const texto = document.getElementById('textoRemessa').value;
+      if (!texto) return alert('Gere a remessa primeiro.');
+      try { await navigator.clipboard.writeText(texto); alert('TXT copiado.'); }
+      catch(e) { document.getElementById('textoRemessa').select(); document.execCommand('copy'); alert('TXT copiado.'); }
+    }
+
+    function setTheme(tema, dotEl) {
+      document.documentElement.setAttribute('data-theme', tema);
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.t === tema);
+      });
+      if (dotEl) {
+        document.querySelectorAll('.dot').forEach(d => d.classList.remove('selected'));
+        dotEl.classList.add('selected');
+      }
+    }
+
+    document.getElementById('btnToggleSidebar').addEventListener('click', () => {
+      const sb = document.getElementById('sidebar');
+      sb.classList.toggle('collapsed');
+      document.getElementById('btnToggleSidebar').textContent = sb.classList.contains('collapsed') ? '»' : '«';
+    });
+
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', () => trocarAba(item.dataset.aba));
+    });
+
+
+
+    // ===== DADOS PORTADOR: formatação e busca por INEP =====
+    function somenteDigitos(v) { return String(v || '').replace(/\D/g, ''); }
+    function cpfDigitos(v) {
+      let d = somenteDigitos(v);
+      if (d.length > 0 && d.length < 11) d = d.padStart(11, '0');
+      return d;
+    }
+    function nteDoisDigitos(v) {
+      const d = somenteDigitos(v);
+      return d ? d.padStart(2, '0') : '';
+    }
+    function matricula8(v) { return somenteDigitos(v).slice(0, 8); }
+    function codigoInep8(v) { return somenteDigitos(v).slice(-8).padStart(8, '0'); }
+    function semZerosEsq(v) { return somenteDigitos(v).replace(/^0+/, ''); }
+    function nomeCompleto60(v) { return String(v || '').trim().replace(/\s+/g, ' ').slice(0, 60); }
+    function nomePersonalizado19(nome, nomeFonte) {
+      const informado = String(nomeFonte || '').trim().replace(/\s+/g, ' ');
+      if (informado) return informado.slice(0, 19);
+      const partes = String(nome || '').trim().replace(/\s+/g, ' ').split(' ').filter(Boolean);
+      if (!partes.length) return '';
+      const reduzido = partes.length === 1 ? partes[0] : partes[0] + ' ' + partes[partes.length - 1];
+      return reduzido.slice(0, 19);
+    }
+    // Exibição em Dados Portador: mantém barras, parênteses e traço.
+    function formatarDataExibicao(valor) {
+      const d = somenteDigitos(valor);
+      if (d.length === 8) return `${d.slice(0,2)}/${d.slice(2,4)}/${d.slice(4)}`;
+      if (d.length === 6) return `${d.slice(0,2)}/${d.slice(2)}`;
+      return String(valor || '').trim();
+    }
+    function formatarTelefoneExibicao(valor) {
+      const d = somenteDigitos(valor);
+      if (d.length === 11) return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+      if (d.length === 10) return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
+      return String(valor || '').trim();
+    }
+    // Designação para o arquivo do banco: sempre MMAAAA (6 dígitos, sem barra).
+    // Se vier completa (DDMMAAAA), descarta o dia.
+    function designacaoMMAAAA(valor) {
+      const d = somenteDigitos(valor);
+      return d.length === 8 ? d.slice(2) : d;
+    }
+    function dataLivre(valor, tamanho, rotulo) {
+      const d = somenteDigitos(valor);
+      if (d.length !== tamanho) throw new Error(`A ${rotulo} deve conter exatamente ${tamanho} dígitos.`);
+      return d;
+    }
+    function extrairDDD(telefone) {
+      const d = somenteDigitos(telefone);
+      return d.length >= 10 ? '0' + d.slice(0, 2) : '';
+    }
+    // Códigos de operadora conforme a tabela informada.
+    // A identificação usa os dois primeiros dígitos após o DDD.
+    const COD_OPERADORA_POR_PREFIXO = {
+      '99': '12357',
+      '98': '12358',
+      '93': '12357',
+      '92': '12351',
+      '88': '12354',
+      '87': '12358',
+      '81': '12351'
+    };
+    function obterCodigoOperadora(telefone) {
+      const d = somenteDigitos(telefone);
+      const digitos = d.length >= 10 ? d.slice(2, 4) : '';
+      return COD_OPERADORA_POR_PREFIXO[digitos] || '';
+    }
+
+    // DETALHE 06: mantido exatamente como já estava funcionando.
+    function gerarDetalhe06(escola, cep, telefone, dataDesignacao) {
+      const endereco = '5 AVENIDA CENTRO ADMINISTRATIVO DA BAHIA SN ';
+      const nomeEscola15 = String(escola || '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toUpperCase()
+        .slice(0, 15);
+      const cepComZeros = somenteDigitos(cep) + '00';
+      const celular = somenteDigitos(telefone);
+      const designacao = somenteDigitos(dataDesignacao);
+
+      return endereco +
+        nomeEscola15 +
+        ' CENTRO ' +
+        ' '.repeat(23) +
+        cepComZeros +
+        celular +
+        ' '.repeat(11) +
+        designacao +
+        '0'.repeat(15);
+    }
+
+    // DETALHE 07: usa os 15 dígitos encontrados no campo ESCOLA do Sistema Escolar.
+    function gerarDetalhe07(escola, cep) {
+      const endereco = '5 AVENIDA CENTRO ADMINISTRATIVO DA BAHIA SN ';
+      const escola15Digitos = somenteDigitos(escola).slice(0, 15);
+      return endereco +
+        escola15Digitos +
+        ' CENTRO ' +
+        ' '.repeat(23) +
+        somenteDigitos(cep) +
+        '0'.repeat(330) +
+        ' '.repeat(9) +
+        '000';
+    }
+
+    // DETALHE 11: campos provenientes da própria linha de Dados Portador.
+    function gerarDetalhe11(registro) {
+      const cnpj = '1393705000100';
+      const nte = nteDoisDigitos(registro.nte);
+      const nomePersonalizado = String(registro.nome_personalizado || '').slice(0, 19);
+      const codigoOperadora = somenteDigitos(registro.cod_operadora).slice(0, 5).padStart(5, '0');
+      const telefone = somenteDigitos(registro.celular);
+
+      return cnpj +
+        '0'.repeat(7) +
+        nte +
+        '0'.repeat(9) +
+        nomePersonalizado +
+        ' '.repeat(4) +
+        '0'.repeat(9) +
+        '34NNSN' +
+        '0'.repeat(27) +
+        codigoOperadora +
+        '0' +
+        telefone +
+        '01' +
+        '0'.repeat(31);
+    }
+
+    // DETALHE 12: sequência fixa conforme o leiaute informado.
+    function gerarDetalhe12() {
+      return '4' +
+        '3238' +
+        'S' +
+        '38326' +
+        '0'.repeat(7) +
+        '71676' +
+        '3' +
+        'N' +
+        '0'.repeat(119);
+    }
+
+    function dataBR(v) {
+      const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return m ? `${m[3]}/${m[2]}/${m[1]}` : String(v || '').trim();
+    }
+    function mesAno(v) {
+      v = String(v || '').trim();
+      let m = v.match(/^(\d{4})-(\d{2})/);
+      if (m) return `${m[2]}/${m[1]}`;
+      m = v.match(/^(\d{1,2})[\/\-](\d{4})$/);
+      if (m) return `${m[1].padStart(2, '0')}/${m[2]}`;
+      return '';
+    }
+
+    function normalizarCampo(key, val) {
+      if (!val) return val;
+      if (abaAtiva === 'dados_portador') {
+        if (key === 'cpf') return cpfDigitos(val);
+        if (key === 'nte') return nteDoisDigitos(val);
+        if (key === 'matricula') return matricula8(val);
+        return val;
+      }
+      if (key === 'cpf') return formatarCPF(cpfDigitos(val));
+      return val;
+    }
+
+    function setMsgPortador(texto, tipo) {
+      const el = document.getElementById('pf_msg');
+      el.textContent = texto;
+      el.style.color = tipo === 'ok' ? '#34d399' : '#f87171';
+      el.style.display = texto ? 'block' : 'none';
+    }
+
+    function abrirModalPortador() {
+      document.getElementById('formPortador').reset();
+      document.getElementById('listaColetaPortador').innerHTML = '';
+      adicionarLinhaColeta();
+      setMsgPortador('', '');
+      document.getElementById('modalPortador').classList.add('open');
+      setTimeout(() => document.querySelector('#listaColetaPortador .coleta-inep')?.focus(), 50);
+    }
+
+    function fecharModalPortador() {
+      document.getElementById('modalPortador').classList.remove('open');
+    }
+
+    let contadorColeta = 0;
+    function adicionarLinhaColeta(valores = {}) {
+      const id = ++contadorColeta;
+      const host = document.getElementById('listaColetaPortador');
+      const div = document.createElement('div');
+      div.className = 'coleta-linha'; div.dataset.coletaId = id;
+      div.innerHTML = `
+        <div class="form-group"><label>Código SEC / INEP</label><div class="inep-wrap"><button type="button" class="btn-buscar-inep" title="Busca o código INEP (MEC) na aba Sistema Escolar pelo código SEC" onclick="buscarInepPorSec(this)">🔍 Buscar INEP</button><input class="coleta-inep" inputmode="numeric" maxlength="12" placeholder="Código SEC / INEP" value="${valores.inep || ''}" required></div></div>
+        <div class="form-group"><label>Data nascimento (DD/MM/AAAA)</label><input class="coleta-nasc" inputmode="text" maxlength="10" placeholder="DD/MM/AAAA" value="${valores.nasc || ''}" required></div>
+        <div class="form-group"><label>Data designação (MM/AAAA)</label><input class="coleta-desig" inputmode="text" maxlength="10" placeholder="MM/AAAA" value="${valores.desig || ''}" required></div>
+        <div class="form-group"><label>Telefone com DDD</label><input class="coleta-cel" inputmode="tel" maxlength="16" placeholder="(71) 99999-9999" value="${valores.cel || ''}"></div>
+        <button type="button" class="btn-delete-row" title="Remover esta escola" onclick="this.closest('.coleta-linha').remove()">🗑️</button>`;
+      host.appendChild(div);
+    }
+
+    // Procura o código SEC na aba Sistema Escolar e troca, dentro da caixa, pelo código MEC (INEP).
+    function buscarInepPorSec(btn) {
+      const input = btn.closest('.coleta-linha').querySelector('.coleta-inep');
+      const digitado = input.value.trim();
+      if (!digitado) { setMsgPortador('Cole o código SEC na caixa antes de clicar em Buscar INEP.', 'erro'); return; }
+      const base = bases.sistema_escolar;
+      if (!base.length) { setMsgPortador('A aba Sistema Escolar está vazia. Aguarde o carregamento do Supabase ou importe os dados.', 'erro'); return; }
+      const chave = v => { const d = somenteDigitos(v).replace(/^0+/, ''); return d || String(v || '').trim().toUpperCase(); };
+      const alvo = chave(digitado);
+      const achados = base.filter(r => String(r.sec || '').trim() !== '' && chave(r.sec) === alvo);
+      if (!achados.length) { setMsgPortador(`Código SEC ${digitado} não encontrado na aba Sistema Escolar.`, 'erro'); return; }
+      const mec = somenteDigitos(achados[0].mec);
+      if (!mec) { setMsgPortador(`O SEC ${digitado} foi encontrado, mas a coluna MEC está vazia nessa linha.`, 'erro'); return; }
+      input.value = codigoInep8(mec);
+      setMsgPortador(`SEC ${digitado} → INEP ${input.value}` + (achados.length > 1 ? ` (${achados.length} linhas com esse SEC; usada a primeira)` : '') + '.', 'ok');
+    }
+
+    function executarPortador(e) {
+      e.preventDefault();
+      const linhas = [...document.querySelectorAll('#listaColetaPortador .coleta-linha')];
+      if (!linhas.length) return setMsgPortador('Adicione pelo menos uma escola.', 'erro');
+      const base = bases.sistema_escolar;
+      if (!base.length) return setMsgPortador('A aba Sistema Escolar está vazia. Aguarde o carregamento do Supabase ou importe os dados.', 'erro');
+      const novos = [];
+      const erros = [];
+      linhas.forEach((linha, pos) => {
+        const v = sel => linha.querySelector(sel).value.trim();
+        const inep = codigoInep8(v('.coleta-inep'));
+        if (!inep || inep.length !== 8) { erros.push(`Linha ${pos+1}: informe o INEP com 8 dígitos.`); return; }
+        const escola = base.find(r => codigoInep8(r.mec) === inep);
+        if (!escola) { erros.push(`Linha ${pos+1}: INEP ${inep} não encontrado no Sistema Escolar.`); return; }
+        const cpf = cpfDigitos(escola.cpf);
+        if (cpf.length !== 11) { erros.push(`Linha ${pos+1}: CPF vazio/inválido para ${escola.escola || inep}.`); return; }
+        let nasc, desig;
+        try {
+          nasc = dataLivre(v('.coleta-nasc'), 8, 'data de nascimento (DD/MM/AAAA)');
+          const dDesig = somenteDigitos(v('.coleta-desig'));
+          if (dDesig.length !== 6 && dDesig.length !== 8) throw new Error('A data da designação deve ser MM/AAAA (ou DD/MM/AAAA).');
+          desig = designacaoMMAAAA(dDesig);
+        }
+        catch (err) { erros.push(`Linha ${pos+1}: ${err.message}`); return; }
+        const telefone = somenteDigitos(v('.coleta-cel'));
+        if (telefone && telefone.length !== 10 && telefone.length !== 11) { erros.push(`Linha ${pos+1}: telefone deve conter 10 ou 11 dígitos.`); return; }
+        const nomeCompleto = nomeCompleto60(escola.diretor);
+        const registro = { nte:nteDoisDigitos(escola.nte), municipio:String(escola.municipio||'').trim(), cpf, data_nascimento:formatarDataExibicao(nasc), nome_completo:nomeCompleto, nome_personalizado:nomePersonalizado19(nomeCompleto), matricula:matricula8(escola.matricula), cod_inep:inep, cep:'41745004', data_designacao:formatarDataExibicao(desig), ddd:extrairDDD(telefone), cod_operadora:obterCodigoOperadora(telefone), celular:formatarTelefoneExibicao(telefone), detalhe_06:gerarDetalhe06(escola.escola,'41745004',telefone,desig), detalhe_07:gerarDetalhe07(escola.escola,'41745004'), detalhe_11:'', detalhe_12:gerarDetalhe12() };
+        registro.detalhe_11 = gerarDetalhe11(registro);
+        novos.push(registro);
+      });
+      if (erros.length) return setMsgPortador(erros.join(' | '), 'erro');
+      const cpfsDuplicados = novos.filter(n => bases.dados_portador.some(r => somenteDigitos(r.cpf) === n.cpf));
+      if (cpfsDuplicados.length && !confirm(`${cpfsDuplicados.length} portador(es) já possuem CPF cadastrado. Deseja adicionar todos mesmo assim?`)) return;
+      novos.reverse().forEach(reg => bases.dados_portador.unshift(reg));
+      selecionados.clear(); renderTabela();
+      document.getElementById('formPortador').reset();
+      document.getElementById('listaColetaPortador').innerHTML = ''; adicionarLinhaColeta();
+      setMsgPortador(`${novos.length} registro(s) criado(s) e incluído(s) em Dados Portador.`, 'ok');
+    }
+
+    // Arraste o formulário pela barra de título.
+    (function tornarModalPortadorMovel() {
+      const modal = document.getElementById('modalPortador');
+      const caixa = modal.querySelector('.modal-box');
+      const barra = modal.querySelector('.modal-header');
+      let arrastando = false, inicioX = 0, inicioY = 0, baseX = 0, baseY = 0;
+      barra.addEventListener('pointerdown', ev => {
+        if (ev.target.closest('button')) return;
+        arrastando = true;
+        barra.setPointerCapture(ev.pointerId);
+        inicioX = ev.clientX; inicioY = ev.clientY;
+        baseX = parseFloat(caixa.dataset.dx || '0');
+        baseY = parseFloat(caixa.dataset.dy || '0');
+      });
+      barra.addEventListener('pointermove', ev => {
+        if (!arrastando) return;
+        const x = baseX + ev.clientX - inicioX;
+        const y = baseY + ev.clientY - inicioY;
+        caixa.dataset.dx = x; caixa.dataset.dy = y;
+        caixa.style.transform = `translate(${x}px, ${y}px)`;
+      });
+      const parar = () => { arrastando = false; };
+      barra.addEventListener('pointerup', parar);
+      barra.addEventListener('pointercancel', parar);
+    })();
+
+    // ===== SUPABASE =====
+    const SUPABASE_URL = 'https://vsubudeifwpdzxwoayij.supabase.co';      // ex.: https://xxxx.supabase.co
+    const SUPABASE_KEY = 'sb_publishable_vrBHcx43pZg3MWhYv8Wl-w_hd09KwTP';   // chave anon/public
+    const SUPABASE_TABELA = 'sistema_escolar';
+    let msgSupabase = '';
+
+    function normalizarNome(k) {
+      return String(k).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    }
+
+    const ALIAS_COLUNAS = {
+      nte: ['nte'],
+      municipio: ['municipio', 'muncipio', 'cidade'],
+      sec: ['sec'],
+      mec: ['mec', 'inep', 'cod_inep', 'codigo_inep'],
+      escola: ['escola', 'unidade_escolar'],
+      diretor: ['diretor', 'diretor_a', 'diretora', 'nome_diretor', 'nome_completo', 'nome_portador', 'nome'],
+      nome_personalizado: ['nome_personalizado', 'nome_personalizado_portador', 'nome_customizado'],
+      cpf: ['cpf'],
+      matricula: ['matricula'],
+      data_nascimento: ['data_nascimento', 'data_de_nascimento', 'nascimento', 'dt_nascimento'],
+      data_designacao: ['data_designacao', 'designacao', 'dt_designacao'],
+      data_envio: ['data_envio', 'envio', 'dt_envio']
+    };
+
+    function formatarDataISO(v) {
+      const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return m ? `${m[3]}/${m[2]}/${m[1]}` : String(v || '').trim();
+    }
+
+    function linhaSupabaseParaRegistro(linha) {
+      const mapa = {};
+      Object.keys(linha).forEach(k => { mapa[normalizarNome(k)] = linha[k]; });
+      const reg = {};
+      ESQUEMAS.sistema_escolar.colunas.forEach(col => {
+        const nome = (ALIAS_COLUNAS[col.key] || [col.key]).find(a => a in mapa);
+        let val = nome !== undefined && mapa[nome] !== null ? String(mapa[nome]).trim() : '';
+        if (col.key.startsWith('data_')) val = formatarDataISO(val);
+        if (col.key === 'cpf' && val) val = formatarCPF(cpfDigitos(val));
+        reg[col.key] = val;
+      });
+      return reg;
+    }
+
+    async function carregarSupabase() {
+      if (SUPABASE_URL.startsWith('COLE_AQUI') || SUPABASE_KEY.startsWith('COLE_AQUI')) {
+        msgSupabase = '(Supabase não configurado: preencha SUPABASE_URL e SUPABASE_KEY no código.)';
+        atualizarContadores();
+        return;
+      }
+      msgSupabase = '(a carregar do Supabase...)';
+      atualizarContadores();
+      try {
+        const todos = [];
+        const passo = 1000;
+        for (let ini = 0; ; ini += passo) {
+          const resp = await fetch(
+            `${SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/${SUPABASE_TABELA}?select=*`,
+            {
+              headers: {
+                apikey: SUPABASE_KEY,
+                Range: `${ini}-${ini + passo - 1}`
+              }
+            }
+          );
+          if (!resp.ok) throw new Error(`HTTP ${resp.status} - ${await resp.text()}`);
+          const lote = await resp.json();
+          todos.push(...lote);
+          if (lote.length < passo) break;
+        }
+        bases.sistema_escolar = todos.map(linhaSupabaseParaRegistro);
+        selecionados.clear();
+        msgSupabase = `(Supabase: ${todos.length} registo(s) carregado(s).)`;
+      } catch (err) {
+        console.error(err);
+        msgSupabase = '(Erro ao carregar do Supabase: ' + err.message + ')';
+      }
+      renderTabela();
+    }
+
+    if (!SUPABASE_URL.startsWith('COLE_AQUI')) {
+      document.getElementById('btnSupabase').style.display = '';
+    }
+
+    // ===== BACKUP SUPABASE: pnae_portador_bb =====
+    // Mapeamento EXATO das colunas existentes na tabela do Supabase.
+    // Campos locais ddd/celular são convertidos para zero_mais_ddd/cel_com_ddd_completo.
+    // Nome da tabela de backup no Supabase (schema public). Se precisar de outro nome, adicione-o à lista.
+    // Projeto Supabase onde está a tabela de backup (diferente do projeto do Sistema Escolar).
+    const SUPABASE_BACKUP_URL = 'https://sdspabeqnvqkejlrkrcm.supabase.co';
+    const SUPABASE_BACKUP_KEY = 'sb_publishable_tw02D8g0mzHl9578IU4B9w_w82G9c3b';
+    const SUPABASE_TABELAS_BACKUP = ['pnae_portador_bb'];
+    let SUPABASE_TABELA_BACKUP = SUPABASE_TABELAS_BACKUP[0];
+
+    function tabelaNaoEncontrada(status, texto) {
+      return status === 404 && /PGRST205|Could not find the table/i.test(texto || '');
+    }
+
+    // Executa uma requisição REST tentando cada nome de tabela até um existir.
+    async function requisicaoBackup(montar) {
+      const ordem = [SUPABASE_TABELA_BACKUP, ...SUPABASE_TABELAS_BACKUP.filter(t => t !== SUPABASE_TABELA_BACKUP)];
+      let ultimoErro = '';
+      for (const tabela of ordem) {
+        const resp = await montar(tabela);
+        if (resp.ok) { SUPABASE_TABELA_BACKUP = tabela; return resp; }
+        const detalhe = await resp.text();
+        ultimoErro = `HTTP ${resp.status} — ${detalhe}`;
+        if (!tabelaNaoEncontrada(resp.status, detalhe)) throw new Error(ultimoErro);
+      }
+      throw new Error(ultimoErro + ` (tabelas tentadas: ${ordem.join(', ')}). Crie a tabela no Supabase e execute: NOTIFY pgrst, 'reload schema';`);
+    }
+    const COLUNAS_BACKUP = [
+      'nte',
+      'cpf',
+      'data_nascimento',
+      'nome_completo',
+      'nome_personalizado',
+      'matricula',
+      'cod_inep',
+      'cep',
+      'data_designacao',
+      'zero_mais_ddd',
+      'cod_operadora',
+      'cel_com_ddd_completo',
+      'remessa',
+      'data_remessa'
+    ];
+
+    const ROTULOS_BACKUP = {
+      nte: 'NTE',
+      cpf: 'CPF',
+      data_nascimento: 'DATA NASCIMENTO',
+      nome_completo: 'NOME COMPLETO',
+      nome_personalizado: 'NOME PERSONALIZADO',
+      matricula: 'MATRÍCULA',
+      cod_inep: 'CÓDIGO INEP',
+      cep: 'CEP',
+      data_designacao: 'DATA DESIGNAÇÃO',
+      zero_mais_ddd: 'ZERO + DDD',
+      cod_operadora: 'CÓD. OPERADORA',
+      cel_com_ddd_completo: 'CELULAR COM DDD',
+      remessa: 'REMESSA',
+      data_remessa: 'DATA REMESSA'
+    };
+
+    function headersSupabase() {
+      // A chave sb_publishable_ NÃO é JWT. Deve ser enviada somente em apikey.
+      return { apikey: SUPABASE_BACKUP_KEY };
+    }
+
+    function montarCabecalhoBackup() {
+      const head = document.getElementById('backupHead');
+      if (!head) return;
+      head.innerHTML = '';
+      const tr = document.createElement('tr');
+      const thCheck = document.createElement('th');
+      thCheck.className = 'sticky-col';
+      thCheck.innerHTML = '<input type="checkbox" id="checkAllBackup" onchange="toggleSelecionarTodosBackup(this.checked)" />';
+      tr.appendChild(thCheck);
+      COLUNAS_BACKUP.forEach(chave => {
+        const th = document.createElement('th');
+        th.textContent = ROTULOS_BACKUP[chave] || chave;
+        tr.appendChild(th);
+      });
+      head.appendChild(tr);
+      aplicarColunasRedimensionaveis(
+        document.getElementById('backupTable'),
+        tr,
+        [{ fixa: 38 }].concat(COLUNAS_BACKUP.map(chave => ({ escopo: 'backup', chave, rotulo: ROTULOS_BACKUP[chave] })))
+      );
+    }
+
+    function payloadBackup(registro) {
+      const payload = {};
+      COLUNAS_BACKUP.forEach(coluna => {
+        let valor = '';
+        switch (coluna) {
+          case 'zero_mais_ddd':
+            valor = registro.zero_mais_ddd ?? registro.ddd ?? '';
+            break;
+          case 'cel_com_ddd_completo':
+            valor = registro.cel_com_ddd_completo ?? registro.celular ?? '';
+            break;
+          default:
+            valor = registro[coluna] ?? '';
+        }
+        if (coluna === 'remessa' || coluna === 'data_remessa') {
+          valor = String(valor ?? '').trim();
+          if (coluna === 'data_remessa') {
+            // DD/MM/AAAA -> AAAA-MM-DD (formato aceito tanto por coluna date quanto text)
+            const m = valor.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+            if (m) valor = `${m[3]}-${m[2]}-${m[1]}`;
+          }
+          payload[coluna] = valor === '' ? null : valor;
+          return;
+        }
+        // Mantém CPF, INEP, matrícula, CEP e telefones como texto para preservar zeros.
+        payload[coluna] = valor === null || valor === undefined ? '' : String(valor);
+      });
+      return payload;
+    }
+
+    function mostrarStatusBackup(texto, tipo = '') {
+      ['backupStatus', 'backupStatusGlobal'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = id === 'backupStatus' ? `remessa-status ${tipo}` : '';
+        el.textContent = texto;
+      });
+    }
+
+    // Estado da aba Backup
+    let backupLinhas = [];              // linhas exibidas (com id, se a tabela tiver coluna id)
+    let backupSelecionados = new Set(); // índices marcados
+    let backupTemId = null;             // true/false: a tabela do Supabase tem coluna id?
+    let backupFonteLocal = false;       // true: linhas só no painel (envio falhou)
+
+    function atualizarContadorBackup() {
+      const n = backupSelecionados.size;
+      const t = document.getElementById('backupSelTexto');
+      if (t) t.textContent = `${n} selecionado(s)`;
+      const b = document.getElementById('btnLimparBackup');
+      if (b) b.textContent = n > 0 ? `🧹 Limpar selecionados (${n})` : '🧹 Limpar selecionados';
+      const all = document.getElementById('checkAllBackup');
+      if (all) all.checked = backupLinhas.length > 0 && n === backupLinhas.length;
+    }
+
+    function toggleSelecionarTodosBackup(marcado) {
+      backupSelecionados.clear();
+      if (marcado) backupLinhas.forEach((_, i) => backupSelecionados.add(i));
+      document.querySelectorAll('#backupBody input[type=checkbox]').forEach(cb => { cb.checked = marcado; });
+      atualizarContadorBackup();
+    }
+
+    function desenharLinhasBackup(registros) {
+      const body = document.getElementById('backupBody');
+      if (!body) return;
+      body.innerHTML = '';
+      backupLinhas = registros;
+      backupSelecionados.clear();
+      registros.forEach((registro, idxLinha) => {
+        const tr = document.createElement('tr');
+        const tdCheck = document.createElement('td');
+        tdCheck.className = 'sticky-col';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.onchange = () => {
+          if (cb.checked) backupSelecionados.add(idxLinha);
+          else backupSelecionados.delete(idxLinha);
+          atualizarContadorBackup();
+        };
+        tdCheck.appendChild(cb);
+        tr.appendChild(tdCheck);
+        COLUNAS_BACKUP.forEach(coluna => {
+          const td = document.createElement('td');
+          td.textContent = registro[coluna] === null || registro[coluna] === undefined
+            ? ''
+            : String(registro[coluna]);
+          if (coluna === 'data_remessa') {
+            const m = td.textContent.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (m) td.textContent = `${m[3]}/${m[2]}/${m[1]}`;
+          }
+          td.title = td.textContent;
+          if (/^detalhe_/.test(coluna)) td.className = 'cel-quebra';
+          tr.appendChild(td);
+        });
+        body.appendChild(tr);
+      });
+      const badge = document.getElementById('badgeBackup');
+      if (badge) badge.textContent = registros.length;
+      atualizarContadorBackup();
+    }
+
+    // Apaga SOMENTE as linhas marcadas (no Supabase, ou só no painel se ainda não foram gravadas).
+    async function limparSelecionadosBackup() {
+      const idxs = [...backupSelecionados].sort((a, b) => a - b);
+      if (!idxs.length) {
+        alert('Marque pelo menos uma linha do backup para limpar.');
+        return;
+      }
+      const linhas = idxs.map(i => backupLinhas[i]).filter(Boolean);
+
+      if (backupFonteLocal) {
+        if (!confirm(`Remover ${linhas.length} linha(s) do painel? Elas não foram gravadas no Supabase.`)) return;
+        desenharLinhasBackup(backupLinhas.filter((_, i) => !backupSelecionados.has(i)));
+        mostrarStatusBackup(`${linhas.length} linha(s) removida(s) do painel.`, 'ok');
+        return;
+      }
+
+      const aviso = backupTemId === false
+        ? ' A tabela não tem coluna id, então linhas totalmente idênticas também serão apagadas.'
+        : '';
+      if (!confirm(`Apagar ${linhas.length} linha(s) marcada(s) da tabela ${SUPABASE_TABELA_BACKUP} no Supabase? Esta ação não pode ser desfeita.${aviso}`)) return;
+
+      mostrarStatusBackup('Apagando linhas selecionadas no Supabase...');
+      try {
+        const base = SUPABASE_BACKUP_URL.replace(/\/+$/, '');
+        const cabecalhos = { ...headersSupabase(), 'Prefer': 'return=representation' };
+        let apagadas = 0;
+
+        if (backupTemId) {
+          const ids = linhas.map(l => l.id).join(',');
+          const resp = await requisicaoBackup(tabela => fetch(
+            `${base}/rest/v1/${tabela}?id=in.(${ids})`,
+            { method: 'DELETE', headers: cabecalhos }
+          ));
+          apagadas = (await resp.json()).length;
+        } else {
+          for (const l of linhas) {
+            const filtro = COLUNAS_BACKUP.map(c => {
+              const v = l[c];
+              return v === null || v === undefined ? `${c}=is.null` : `${c}=eq.${encodeURIComponent(v)}`;
+            }).join('&');
+            const resp = await requisicaoBackup(tabela => fetch(
+              `${base}/rest/v1/${tabela}?${filtro}`,
+              { method: 'DELETE', headers: cabecalhos }
+            ));
+            apagadas += (await resp.json()).length;
+          }
+        }
+
+        if (!apagadas) {
+          throw new Error('Nenhuma linha foi apagada. Verifique se existe permissão DELETE (grant + policy) para anon na tabela.');
+        }
+        await carregarHistoricoBackup();
+        atualizarContagemBackup();
+        mostrarStatusBackup(`${apagadas} linha(s) apagada(s) do Supabase.`, 'ok');
+      } catch (err) {
+        console.error('Erro ao limpar backup:', err);
+        mostrarStatusBackup(`Não foi possível apagar: ${err.message}`, 'erro');
+        alert(`Não foi possível apagar: ${err.message}`);
+      }
+    }
+
+    let registrosBackupLocal = [];
+
+    // Mostra no badge do menu quantos registros já existem no Supabase (sem abrir a aba).
+    async function atualizarContagemBackup() {
+      const badge = document.getElementById('badgeBackup');
+      if (!badge) return;
+      try {
+        const base = SUPABASE_BACKUP_URL.replace(/\/+$/, '');
+        const resp = await requisicaoBackup(tabela => fetch(
+          `${base}/rest/v1/${tabela}?select=nte&limit=1`,
+          { headers: { ...headersSupabase(), 'Prefer': 'count=exact' } }
+        ));
+        const faixa = resp.headers.get('content-range') || '';
+        const m = faixa.match(/\/(\d+)$/);
+        if (m) { badge.textContent = m[1]; return; }
+        // Plano B: se o navegador não expôs o cabeçalho, conta as linhas retornadas.
+        const todas = await requisicaoBackup(tabela => fetch(
+          `${base}/rest/v1/${tabela}?select=nte&limit=100000`,
+          { headers: headersSupabase() }
+        ));
+        badge.textContent = (await todas.json()).length;
+      } catch (err) {
+        console.warn('Não foi possível contar os registros do backup:', err);
+      }
+    }
+
+    async function enviarBackupSupabase() {
+      const lista = bases.dados_portador || [];
+      if (!lista.length) {
+        trocarAba('backup');
+        mostrarStatusBackup('Não há portadores em Dados Portador para enviar.', 'erro');
+        alert('Não há portadores em Dados Portador para enviar.');
+        return;
+      }
+
+      if (!confirm(`Enviar ${lista.length} portador(es) para a tabela ${SUPABASE_TABELA_BACKUP}? Serão gravadas as 14 colunas (até Data Remessa) no Supabase.`)) return;
+
+      mostrarStatusBackup('Enviando dados para o Supabase...');
+      try {
+        if (!SUPABASE_BACKUP_URL || !SUPABASE_BACKUP_KEY) {
+          throw new Error('URL ou chave pública do Supabase não configurada.');
+        }
+
+        var registros = lista.map(payloadBackup);
+        registrosBackupLocal = registros;
+
+        await requisicaoBackup(tabela => fetch(
+          `${SUPABASE_BACKUP_URL.replace(/\/+$/, '')}/rest/v1/${tabela}`,
+          {
+            method: 'POST',
+            headers: {
+              ...headersSupabase(),
+              'Content-Type': 'application/json',
+              'Prefer': 'return=minimal'
+            },
+            body: JSON.stringify(registros)
+          }
+        ));
+
+        // Exibe imediatamente os registros enviados no painel, mesmo se a política
+        // SELECT da tabela não permitir reler o histórico.
+        backupFonteLocal = false;
+        desenharLinhasBackup(registros);
+        trocarAba('backup', false);
+        mostrarStatusBackup(
+          `Envio concluído: ${registros.length} registro(s) enviados. Atualizando o histórico do Supabase...`,
+          'ok'
+        );
+
+        // Reconsulta o banco para substituir a visualização local pelo histórico real.
+        await carregarHistoricoBackup(true);
+        atualizarContagemBackup();
+        alert(`Backup enviado: ${registros.length} registro(s) gravados na tabela ${SUPABASE_TABELA_BACKUP}.`);
+      } catch (err) {
+        console.error('Erro no backup Supabase:', err);
+        const msg = `Não foi possível enviar o backup. ${err.message}`;
+        if (registrosBackupLocal.length) { backupFonteLocal = true; desenharLinhasBackup(registrosBackupLocal); }
+        trocarAba('backup', false);
+        mostrarStatusBackup(
+          `${registrosBackupLocal.length ? '⚠️ Registros exibidos só no painel (NÃO gravados no Supabase). ' : ''}${msg} Verifique se a URL e a chave são do mesmo projeto, se as 14 colunas estão corretas e se há permissão INSERT para anon/authenticated.`,
+          'erro'
+        );
+        alert(msg);
+      }
+    }
+
+    async function carregarHistoricoBackup(manterDadosLocais = false) {
+      const status = document.getElementById('backupStatus');
+      const body = document.getElementById('backupBody');
+      if (!status || !body) return;
+
+      montarCabecalhoBackup();
+      status.className = 'remessa-status';
+      status.textContent = `Consultando histórico da tabela ${SUPABASE_TABELA_BACKUP}...`;
+      if (!manterDadosLocais) { body.innerHTML = ''; backupLinhas = []; backupSelecionados.clear(); atualizarContadorBackup(); }
+
+      try {
+        if (!SUPABASE_BACKUP_URL || !SUPABASE_BACKUP_KEY) {
+          throw new Error('URL ou chave pública do Supabase não configurada.');
+        }
+
+        const montarUrl = (tabela, comId) => {
+          const cols = (comId ? ['id', ...COLUNAS_BACKUP] : COLUNAS_BACKUP).map(encodeURIComponent).join(',');
+          return `${SUPABASE_BACKUP_URL.replace(/\/+$/, '')}/rest/v1/${tabela}?select=${cols}&order=nte.asc&limit=1000`;
+        };
+        let resp;
+        try {
+          // Tenta trazer o id para identificar cada linha com precisão ao apagar.
+          resp = await requisicaoBackup(tabela => fetch(montarUrl(tabela, true), { headers: headersSupabase() }));
+          backupTemId = true;
+        } catch (e) {
+          if (!/42703|does not exist/i.test(e.message)) throw e;
+          resp = await requisicaoBackup(tabela => fetch(montarUrl(tabela, false), { headers: headersSupabase() }));
+          backupTemId = false;
+        }
+
+        const rows = await resp.json();
+        backupFonteLocal = false;
+        desenharLinhasBackup(rows);
+        status.className = 'remessa-status ok';
+        status.textContent = `Histórico carregado do Supabase (${SUPABASE_TABELA_BACKUP}): ${rows.length} registro(s), com as 14 colunas da tabela.`;
+      } catch (err) {
+        console.error('Erro ao carregar histórico do backup:', err);
+        status.className = manterDadosLocais && body.children.length ? 'remessa-status ok' : 'remessa-status erro';
+        status.textContent = manterDadosLocais && body.children.length
+          ? `Os registros enviados aparecem no painel. Não foi possível consultar o histórico completo do Supabase: ${err.message}. Verifique a permissão SELECT da tabela.`
+          : `Erro ao consultar o histórico: ${err.message}. Verifique a URL/chave do projeto, o nome da tabela e a permissão SELECT para anon/authenticated.`;
+      }
+    }
+
+    montarEstruturaTabela();
+    renderTabela();
+    montarCabecalhoBackup();
+    carregarSupabase();
+    atualizarContagemBackup();
+  </script>
+</body>
+</html>
